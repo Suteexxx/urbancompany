@@ -166,12 +166,7 @@ streamlit run app.py
 ```
 
 ## Deploy (Streamlit Community Cloud, free)
-
-1. Push this repo to GitHub.
-2. Go to share.streamlit.io, sign in with GitHub, choose **New app**.
-3. Repository `urbancompany`, branch `main`, main file `app.py`.
-4. In **Advanced settings > Secrets** add `GROQ_API_KEY = "..."` (used only by "Ask the engine").
-5. Deploy. The app reads the committed `data/processed/` files and never re-collects.
+https://urbancompany-fudb73t7mafmvih3hgks2a.streamlit.app/
 
 ## Security
 
