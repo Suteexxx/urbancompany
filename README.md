@@ -1,5 +1,3 @@
-README
- · MD
 # Urban Company repeat-booking discovery engine
  
 An AI-assisted research pipeline and Streamlit dashboard that reads public customer feedback about Urban Company, labels it with a fixed codebook, and ranks opportunities that could raise the **repeat booking rate**.
@@ -15,6 +13,11 @@ An AI-assisted research pipeline and Streamlit dashboard that reads public custo
 ---
  
 ## Architecture
+ 
+![Architecture of the Urban Company discovery engine](docs/architecture.png)
+ 
+<details>
+<summary>Detailed flow (diagram renders on GitHub)</summary>
  
 ```mermaid
 flowchart TD
@@ -43,34 +46,10 @@ flowchart TD
     LAB --> AN["6. Analysis in pandas: counts, comparisons, scores, bootstrap"]
     AN --> APP["7. Streamlit dashboard (reads data/processed only)"]
     GOLD["Golden set: 20 hand-labelled records"] -. "checks the AI" .-> LAB
-    DOCS["Shareholder letters and transcripts"] -. "triangulation only" .-> APPflowchart TD
-    subgraph S["1. Sources (public pages and endpoints only)"]
-        W["Web pages: Reddit, Quora, MouthShut, Trustpilot, complaint sites, YouTube pages"]
-        P["Google Play reviews"]
-        A["App Store reviews"]
-        M["Manual CSV and company PDFs"]
-    end
-
-    W -->|Firecrawl API| F{"Firecrawl OK?"}
-    F -- yes --> RAW
-    F -- "error, no credits, or empty" --> T["Tavily API (backup)"] --> RAW
-    P --> RAW
-    A --> RAW
-    M --> RAW
-
-    RAW[("data/raw/*.jsonl")] --> FIL["2. Filter: dedupe, about Urban Company, experience signal, min length"]
-    FIL --> FJ[("data/processed/filtered.jsonl")]
-    FJ --> SAM["3. Stratified sample: fixed seed, max 2 per thread, source x star bucket"]
-    SAM --> LLM["4. AI labelling: Groq gpt-oss-120b, one record at a time"]
-    LLM --> G{"5. Quality gates in code"}
-    G -- pass --> LAB[("labels.jsonl")]
-    G -- "fail: one retry" --> LLM
-    G -- "fail twice" --> EXC[("exclusions.jsonl")]
-    LAB --> AN["6. Analysis in pandas: counts, comparisons, scores, bootstrap"]
-    AN --> APP["7. Streamlit dashboard (reads data/processed only)"]
-    GOLD["Golden set: 20 hand-labelled records"] -. "checks the AI" .-> LAB
     DOCS["Shareholder letters and transcripts"] -. "triangulation only" .-> APP
 ```
+ 
+</details>
  
 ### Layers
  
@@ -159,6 +138,8 @@ Python 3.11+, Streamlit, pandas, NumPy, Plotly, scikit-learn, requests · **Groq
 ```
 urbancompany/
 ├── app.py                     # Streamlit dashboard
+├── docs/
+│   └── architecture.png       # architecture diagram used in this README
 ├── config.py                  # targets, sample size, model
 ├── codebook.py                # fixed fields and allowed values
 ├── run.py                     # CLI: collect, filter, label, golden-export, golden-score, diagnose
@@ -213,3 +194,4 @@ streamlit run app.py
 - All labels come from one model; the golden set measures how far to trust them.
 - Controllability is a judgement call and moves the ranking.
 - User claims about prices, no-shows and refunds are unverified.
+ 
