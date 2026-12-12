@@ -43,6 +43,32 @@ flowchart TD
     LAB --> AN["6. Analysis in pandas: counts, comparisons, scores, bootstrap"]
     AN --> APP["7. Streamlit dashboard (reads data/processed only)"]
     GOLD["Golden set: 20 hand-labelled records"] -. "checks the AI" .-> LAB
+    DOCS["Shareholder letters and transcripts"] -. "triangulation only" .-> APPflowchart TD
+    subgraph S["1. Sources (public pages and endpoints only)"]
+        W["Web pages: Reddit, Quora, MouthShut, Trustpilot, complaint sites, YouTube pages"]
+        P["Google Play reviews"]
+        A["App Store reviews"]
+        M["Manual CSV and company PDFs"]
+    end
+
+    W -->|Firecrawl API| F{"Firecrawl OK?"}
+    F -- yes --> RAW
+    F -- "error, no credits, or empty" --> T["Tavily API (backup)"] --> RAW
+    P --> RAW
+    A --> RAW
+    M --> RAW
+
+    RAW[("data/raw/*.jsonl")] --> FIL["2. Filter: dedupe, about Urban Company, experience signal, min length"]
+    FIL --> FJ[("data/processed/filtered.jsonl")]
+    FJ --> SAM["3. Stratified sample: fixed seed, max 2 per thread, source x star bucket"]
+    SAM --> LLM["4. AI labelling: Groq gpt-oss-120b, one record at a time"]
+    LLM --> G{"5. Quality gates in code"}
+    G -- pass --> LAB[("labels.jsonl")]
+    G -- "fail: one retry" --> LLM
+    G -- "fail twice" --> EXC[("exclusions.jsonl")]
+    LAB --> AN["6. Analysis in pandas: counts, comparisons, scores, bootstrap"]
+    AN --> APP["7. Streamlit dashboard (reads data/processed only)"]
+    GOLD["Golden set: 20 hand-labelled records"] -. "checks the AI" .-> LAB
     DOCS["Shareholder letters and transcripts"] -. "triangulation only" .-> APP
 ```
  
