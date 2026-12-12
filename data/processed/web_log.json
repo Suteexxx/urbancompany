@@ -1,0 +1,226 @@
+[
+  {
+    "query": "urban company review experience",
+    "target": "reddit",
+    "provider": "tavily",
+    "pages": 8,
+    "chunks": 107,
+    "notes": [
+      "firecrawl: no usable pages"
+    ]
+  },
+  {
+    "query": "urban company rebook again",
+    "target": "reddit",
+    "provider": "tavily",
+    "pages": 8,
+    "chunks": 24,
+    "notes": [
+      "firecrawl: no usable pages"
+    ]
+  },
+  {
+    "query": "urban company vs local mechanic",
+    "target": "reddit",
+    "provider": "tavily",
+    "pages": 8,
+    "chunks": 5,
+    "notes": [
+      "firecrawl: no usable pages"
+    ]
+  },
+  {
+    "query": "urban company AC service bangalore",
+    "target": "reddit",
+    "provider": "tavily",
+    "pages": 8,
+    "chunks": 5,
+    "notes": [
+      "firecrawl: no usable pages"
+    ]
+  },
+  {
+    "query": "urban company salon at home mumbai",
+    "target": "reddit",
+    "provider": "tavily",
+    "pages": 8,
+    "chunks": 6,
+    "notes": [
+      "firecrawl: no usable pages"
+    ]
+  },
+  {
+    "query": "urban company cleaning delhi",
+    "target": "reddit",
+    "provider": "tavily",
+    "pages": 8,
+    "chunks": 23,
+    "notes": [
+      "firecrawl: no usable pages"
+    ]
+  },
+  {
+    "query": "urban company professional cancelled last minute",
+    "target": "reddit",
+    "provider": "tavily",
+    "pages": 8,
+    "chunks": 5,
+    "notes": [
+      "firecrawl: no usable pages"
+    ]
+  },
+  {
+    "query": "urban company price increase surcharge",
+    "target": "reddit",
+    "provider": "tavily",
+    "pages": 8,
+    "chunks": 25,
+    "notes": [
+      "firecrawl: no usable pages"
+    ]
+  },
+  {
+    "query": "instahelp urban company maid",
+    "target": "reddit",
+    "provider": "tavily",
+    "pages": 8,
+    "chunks": 21,
+    "notes": [
+      "firecrawl: no usable pages"
+    ]
+  },
+  {
+    "query": "urban company hyderabad",
+    "target": "reddit",
+    "provider": "tavily",
+    "pages": 8,
+    "chunks": 10,
+    "notes": [
+      "firecrawl: no usable pages"
+    ]
+  },
+  {
+    "query": "urban company pune",
+    "target": "reddit",
+    "provider": "tavily",
+    "pages": 8,
+    "chunks": 11,
+    "notes": [
+      "firecrawl: no usable pages"
+    ]
+  },
+  {
+    "query": "urban company gurgaon noida",
+    "target": "reddit",
+    "provider": "tavily",
+    "pages": 8,
+    "chunks": 5,
+    "notes": [
+      "firecrawl: no usable pages"
+    ]
+  },
+  {
+    "query": "urban company honest review",
+    "target": "youtube",
+    "provider": "firecrawl",
+    "pages": 8,
+    "chunks": 122,
+    "notes": []
+  },
+  {
+    "query": "urban company AC service experience",
+    "target": "youtube",
+    "provider": "firecrawl",
+    "pages": 8,
+    "chunks": 48,
+    "notes": []
+  },
+  {
+    "query": "urban company vs local service",
+    "target": "youtube",
+    "provider": "firecrawl",
+    "pages": 8,
+    "chunks": 58,
+    "notes": []
+  },
+  {
+    "query": "urban company service experience",
+    "target": "quora",
+    "provider": "firecrawl",
+    "pages": 8,
+    "chunks": 366,
+    "notes": []
+  },
+  {
+    "query": "is urban company worth it repeat booking",
+    "target": "quora",
+    "provider": "firecrawl",
+    "pages": 8,
+    "chunks": 335,
+    "notes": []
+  },
+  {
+    "query": "urban company reviews",
+    "target": "mouthshut",
+    "provider": "firecrawl",
+    "pages": 8,
+    "chunks": 237,
+    "notes": []
+  },
+  {
+    "query": "urban company reviews",
+    "target": "trustpilot",
+    "provider": "firecrawl",
+    "pages": 8,
+    "chunks": 229,
+    "notes": []
+  },
+  {
+    "query": "urban company complaints",
+    "target": "consumer_complaints",
+    "provider": "firecrawl",
+    "pages": 8,
+    "chunks": 131,
+    "notes": []
+  },
+  {
+    "query": "why I stopped using urban company",
+    "target": "web_other",
+    "provider": "firecrawl",
+    "pages": 3,
+    "chunks": 74,
+    "notes": []
+  },
+  {
+    "query": "urban company vs local service provider India",
+    "target": "web_other",
+    "provider": "firecrawl",
+    "pages": 6,
+    "chunks": 154,
+    "notes": []
+  },
+  {
+    "query": "urban company professional quality inconsistent",
+    "target": "web_other",
+    "provider": "firecrawl",
+    "pages": 5,
+    "chunks": 48,
+    "notes": []
+  },
+  {
+    "query": "urban company refund rework complaint",
+    "target": "web_other",
+    "provider": "firecrawl",
+    "pages": 5,
+    "chunks": 99,
+    "notes": []
+  },
+  {
+    "query": "urban company same professional again booking",
+    "target": "web_other",
+    "provider": "firecrawl",
+    "pages": 5,
+    "chunks": 95,
+    "notes": []
+  }
+]
