@@ -180,3 +180,8 @@ https://urbancompany-fudb73t7mafmvih3hgks2a.streamlit.app/
 - All labels come from one model; the golden set measures how far to trust them.
 - Controllability is a judgement call and moves the ranking.
 - User claims about prices, no-shows and refunds are unverified.
+## Latest Updates
+
+- Improved project documentation.
+- Updated repository structure.
+- Added new development notes.
