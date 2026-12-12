@@ -1,91 +1,152 @@
-# Urban Company repeat-booking discovery engine
+Urban Company repeat-booking discovery engine
 
-An AI-assisted research pipeline + Streamlit dashboard. **Code does all counting;
-the AI only labels single records and summarises evidence it is given.**
+An AI-assisted research pipeline and Streamlit dashboard that reads public customer feedback about Urban Company, labels it with a fixed codebook, and ranks opportunities that could raise the repeat booking rate.
 
-Business metric: repeat booking rate · Target user: satisfied light bookers
-(1 booking in 12 months) in family households (edit in `config.py`).
+Core rule: code does all counting; the AI only labels one record at a time. Every AI label must pass quality gates in code before it is counted.
 
-## 0. One-time setup (Mac)
-```bash
-cd uc-discovery-engine
+Business metric: repeat booking rate
+Target user: satisfied light bookers (1 booking in the last 12 months) in family households
+Research questions (Q1-Q8): what customers expect after a booking, how they decide a service is needed, who they turn to next, why they rebook or stop, what they do outside the app, what separates returners from leavers, how segments differ, and what needs go unmet.
+
+Research tool, not investment advice. Quotes are unverified claims from public posts.
+
+Architecture
+1. Sources (public pages and endpoints only)
+Firecrawl API
+yes
+error, no credits, or empty
+pass
+fail: one retry
+fail twice
+checks the AI
+triangulation only
+Web pages: Reddit, Quora, MouthShut, Trustpilot, complaint sites, YouTube pages
+Google Play reviews
+App Store reviews
+Manual CSV and company PDFs
+Firecrawl OK?
+data/raw/*.jsonl
+Tavily API (backup)
+2. Filter: dedupe, about Urban Company, experience signal, min length
+data/processed/filtered.jso nl
+3. Stratified sample: fixed seed, max 2 per thread, source x star bucket
+4. AI labelling: Groq gpt-oss-120b, one record at a time
+5. Quality gates in code
+labels.jsonl
+exclusions.jsonl
+6. Analysis in pandas: counts, comparisons, scores, bootstrap
+7. Streamlit dashboard (reads data/processed only)
+Golden set: 20 hand-labelled records
+Shareholder letters and transcripts
+Layers
+Layer	Files	Job
+Configuration	config.py, .env (git-ignored), engine/keys.py	Targets, sample size, model name; API keys come from environment or st.secrets, never from code
+Collection	engine/web.py, engine/collect_playstore.py, engine/collect_appstore.py, engine/collect_manual.py	Fetch public text. Firecrawl is primary, Tavily is the automatic backup. Every query logs which provider answered
+Filtering	engine/filter_records.py	Dedupe, keep posts about Urban Company that describe an experience, print counts per source at every step
+Codebook	codebook.py	15 fields, each tied to one research question, each with a closed list of allowed values
+Labelling	engine/label.py, engine/llm.py	Stratified sample, Groq call, JSON label plus a supporting quote, one retry
+Quality gates	engine/gates.py	Schema, exact-quote and logic checks on every label
+Analysis	engine/analysis.py	All counts, bias weights, continuers vs at-risk, opportunity scores, bootstrap stability
+Evaluation	engine/golden.py	Blind golden set and field-level AI-vs-human agreement
+Q&A	engine/ask.py	Answers a question only from matched evidence, with a counts-based fallback if the AI fails
+Dashboard	app.py	Eight tabs of charts and tables
+Operations	run.py, engine/diagnose.py	One entry point; diagnose tests each API key
+Data layout
+Folder	Contents	In git?
+data/raw/	Collected records as JSONL, plus web_log.json	No
+data/manual/	Hand-supplied CSVs and company PDFs	No
+data/processed/	filtered.jsonl, labels.jsonl, exclusions.jsonl, gate_stats.json, funnel.json, web_log.json, play_histogram.json	Yes, so the deployed app never re-collects
+data/golden/	Blind golden-set CSV	Yes
+How labels are made trustworthy
+
+Codebook (15 fields). The AI may only choose values from closed lists.
+
+Research question	Fields
+Q1 Expectation after booking	post_booking_expectation
+Q2 Why and when a need arises	need_trigger
+Q3 Who they turn to next	turn_to_next
+Q4 Why rebook or stop	rebook_driver, drop_trigger
+Q5 Behaviour outside the app	outside_app_channel
+Q6 Returners vs leavers	rebook_status, continuation_risk (0-3), journey_stage, customer_tenure
+Q7 Segments	service_category, city, household_type, discovery_channel
+Q8 Unmet needs	unmet_need
+
+Three gates on every label (engine/gates.py). A failed label gets one retry with the error message, then is excluded and logged.
+
+Schema: every field present, every value from the codebook, risk is an integer 0-3.
+Grounding: the supporting quote must appear word for word in the record.
+Consistency: six logic rules, for example a lapsed customer must have risk 2 or 3, and a customer who continued multiple times must have risk 0 or 1.
+
+Golden set. python run.py golden-export draws 20 records without any AI label; you label them by hand; python run.py golden-score reports agreement and Cohen's kappa per field and lists every disagreement.
+
+How the opportunity score works
+score = reach x closeness to stopping x first-year weight x controllability
+
+scaled so the top opportunity = 100.
+
+Factor	Meaning	Computed as
+Reach	how common the need is	bias-weighted share of records naming it
+Closeness to stopping	how near those people are to leaving	mean continuation_risk / 3
+First-year weight	how early in the relationship	1.0 first booking, 0.7 second to third, 0.3 long-term, 0.6 unclear
+Controllability	how much the company can change it	human judgement 0-1, editable in the sidebar
+
+The ranking is stress-tested with 200 bootstrap resamples and under five bias assumptions.
+
+How the two biases are handled
+Unhappy people post more. Play Store reviews are collected per star; sampling is balanced across source and star bucket; records can be re-weighted to the app's public star histogram (all raters) or by a manual discount; the ranking is re-run under five weightings.
+Customers who left silently leave no trace. They cannot be counted, so the dashboard reports the share of people who describe having lapsed, the share with no booking-history signal, and an optional calibration against a company-reported non-repeat share.
+Dashboard tabs
+
+Opportunity areas · Research questions · Continuers vs at-risk · Segments · Ask the engine · Evidence explorer · Quality and evals · How it works
+
+Tech stack
+
+Python 3.11+, Streamlit, pandas, NumPy, Plotly, scikit-learn, requests · Groq (openai/gpt-oss-120b) for labelling · Firecrawl and Tavily for web collection · pytest for tests.
+
+Repository structure
+urbancompany/
+├── app.py                     # Streamlit dashboard
+├── config.py                  # targets, sample size, model
+├── codebook.py                # fixed fields and allowed values
+├── run.py                     # CLI: collect, filter, label, golden-export, golden-score, diagnose
+├── dotenv_loader.py           # reads .env without extra dependencies
+├── requirements.txt
+├── pytest.ini
+├── .env.example               # key names only; the real .env is git-ignored
+├── .streamlit/secrets.toml.example
+├── engine/
+│   ├── common.py  keys.py  llm.py  web.py
+│   ├── collect_playstore.py  collect_appstore.py  collect_manual.py
+│   ├── filter_records.py  label.py  gates.py
+│   ├── analysis.py  golden.py  ask.py  diagnose.py
+├── tests/                     # gates, scoring, pipeline, web fallback, app
+└── data/
+    ├── raw/        (ignored)
+    ├── manual/     (ignored)
+    ├── processed/  (committed: the dashboard reads this)
+    └── golden/
+Run locally
+bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env            # then open .env and paste your keys
-python -m pytest -q             # all tests should pass
-```
-Keys you need (free tiers are enough to start):
-| Key | Where | Used for |
-|---|---|---|
-| GROQ_API_KEY | console.groq.com | labelling + "Ask the engine" |
-| FIRECRAWL_API_KEY | firecrawl.dev | primary web collection (search + scrape) |
-| TAVILY_API_KEY | tavily.com | automatic backup if Firecrawl fails, is out of credits, or returns nothing |
-Play Store / App Store collectors are optional and need no key.
-
-## 1. Collect (Firecrawl first, Tavily as backup)
-```bash
-python run.py collect web --max-queries 3    # SMALL test first: watch credits and yield
-python run.py collect                        # everything: web, company-docs, playstore, appstore, manual
-python run.py collect web company-docs       # only Firecrawl/Tavily sources
-```
-Each query prints which provider answered, e.g. `firecrawl | 8 pages -> 41 chunks`.
-The same log is shown in the dashboard (*Quality and evals*), so you can see honestly which sites
-returned evidence. Targets (Reddit, Quora, MouthShut, Trustpilot, consumer-complaint sites,
-YouTube pages, open web) are in `WEB_TARGETS` in `config.py`.
-* Only public pages are fetched, through the providers' official APIs. Nothing logs in anywhere.
-  Check each site's terms for your use. YouTube **comments** often do not render in scraped pages,
-  and Reddit may return fewer comments than the site shows; expect uneven yield by site.
-* A page is split into ~350-900 character **evidence chunks**; a chunk counts as "about Urban
-  Company" if it, or its page title/body, names Urban Company.
-* **Shareholder letters / transcripts**: `COMPANY_DOC_URLS` in `config.py` (Firecrawl reads the PDFs).
-  You can also drop files into `data/manual/company_docs/`. Used only for triangulation.
-* **Trustpilot / forums that block scraping**: put copies you may use in `data/manual/forums.csv`
-  (`text,source,date,url,rating,thread_id`).
-
-## 2. Filter, then label
-```bash
-python run.py filter                 # prints counts per source at every step
-python run.py label --limit 20       # dry run on 20 records, check cost and output
-python run.py label                  # full sample (default 600); safe to re-run, it resumes
-```
-
-## 3. Golden set (human check of the AI)
-```bash
-python run.py golden-export          # writes data/golden/golden_blind.csv (no AI labels inside)
-# fill the empty field columns by hand using the codebook, WITHOUT looking at labels.jsonl
-python run.py golden-score
-```
-
-## Troubleshooting
-```bash
-python run.py diagnose     # tests every key with one tiny call and prints the exact error
-```
-* `Missing key(s)` -> open `.env`, paste the key right after `=` (no spaces/quotes). Make sure the file is named exactly `.env`.
-* `0 pages` for every query -> run `diagnose`; usually a key is missing/wrong or out of credits.
-* Labelling slow -> `python run.py label --sample-size 250` (resumes), or add `--model llama-3.3-70b-versatile`, or `--workers 3` on a paid tier. Rate-limit waits are shown in the progress line and never lose a record.
-
-## 4. Dashboard
-```bash
+cp .env.example .env            # add GROQ_API_KEY, FIRECRAWL_API_KEY, TAVILY_API_KEY
+python run.py diagnose          # tests every key
+python run.py collect web --max-queries 3
+python run.py filter
+python run.py label --sample-size 250
 streamlit run app.py
-```
-
-## 5. Deploy publicly (Streamlit Community Cloud)
-```bash
-git init && git add . && git commit -m "UC discovery engine"
-# create an empty repo on github.com, then:
-git branch -M main
-git remote add origin https://github.com/<you>/uc-discovery-engine.git
-git push -u origin main
-```
-Then share.streamlit.io -> New app -> pick the repo, main file `app.py`.
-In **App settings > Secrets** paste `GROQ_API_KEY = "..."` (only needed for "Ask the engine").
-`data/processed/` IS committed so the deployed app never re-collects.
-`data/raw/`, `.env` and `.streamlit/secrets.toml` are git-ignored.
-
-## How the two biases are handled
-* **Unhappy people post more**: Play reviews are pulled per star; sampling is balanced across
-  source x star bucket; records are re-weighted to the app's public star histogram (all raters)
-  or by a manual discount; the ranking is re-run under five assumptions.
-* **Silent leavers leave no trace**: cannot be counted, so the app reports the voice of people
-  who did lapse, the share with no history signal, and an optional calibration against a
-  company-reported non-repeat share you enter from a shareholder letter.
+Deploy (Streamlit Community Cloud, free)
+Push this repo to GitHub.
+Go to share.streamlit.io, sign in with GitHub, choose New app.
+Repository urbancompany, branch main, main file app.py.
+In Advanced settings > Secrets add GROQ_API_KEY = "..." (used only by "Ask the engine").
+Deploy. The app reads the committed data/processed/ files and never re-collects.
+Security
+.env and .streamlit/secrets.toml are git-ignored. Keys are read from environment variables or st.secrets.
+Only public pages are fetched. Nothing logs in to any site, and no author names or account data are stored.
+Limitations
+Public posts over-represent complaints; silent lapsers are invisible.
+Segment fields (city, household type) are often not stated, so segment splits are directional.
+All labels come from one model; the golden set measures how far to trust them.
+Controllability is a judgement call and moves the ranking.
+User claims about prices, no-shows and refunds are unverified.
