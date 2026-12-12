@@ -1,0 +1,57 @@
+{
+  "1_raw": {
+    "appstore": 99,
+    "playstore": 1318,
+    "reddit": 243,
+    "youtube": 231,
+    "quora": 693,
+    "mouthshut": 180,
+    "trustpilot": 283,
+    "consumer_complaints": 78,
+    "web_other": 226
+  },
+  "2_deduplicated": {
+    "appstore": 99,
+    "playstore": 1318,
+    "reddit": 243,
+    "youtube": 231,
+    "quora": 693,
+    "mouthshut": 180,
+    "trustpilot": 283,
+    "consumer_complaints": 78,
+    "web_other": 226
+  },
+  "3_about_urban_company": {
+    "appstore": 99,
+    "playstore": 1318,
+    "reddit": 240,
+    "youtube": 231,
+    "quora": 512,
+    "mouthshut": 157,
+    "trustpilot": 214,
+    "consumer_complaints": 48,
+    "web_other": 224
+  },
+  "4_experience_or_rebooking_signal": {
+    "appstore": 73,
+    "playstore": 779,
+    "reddit": 160,
+    "youtube": 113,
+    "quora": 394,
+    "mouthshut": 122,
+    "trustpilot": 191,
+    "consumer_complaints": 36,
+    "web_other": 176
+  },
+  "5_min_length": {
+    "appstore": 68,
+    "playstore": 694,
+    "reddit": 160,
+    "youtube": 113,
+    "quora": 394,
+    "mouthshut": 122,
+    "trustpilot": 191,
+    "consumer_complaints": 36,
+    "web_other": 176
+  }
+}
