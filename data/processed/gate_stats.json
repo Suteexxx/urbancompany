@@ -1,0 +1,16 @@
+{
+  "first_pass_ok": 207,
+  "retry_ok": 31,
+  "excluded": 12,
+  "errors": {
+    "logic:R3_continued_multiple_needs_risk_0_or_1": 12,
+    "quote_not_verbatim": 10,
+    "bad_value:city": 1,
+    "bad_value:unmet_need": 6,
+    "bad_value:rebook_status": 1,
+    "bad_value:turn_to_next": 11,
+    "bad_value:discovery_channel": 3,
+    "bad_value:need_trigger": 3,
+    "bad_value:journey_stage": 2
+  }
+}
